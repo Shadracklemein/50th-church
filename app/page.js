@@ -8,7 +8,7 @@ export default function Home() {
         
         <p className="text-xl text-gray-700 mb-8">
           A community of faith, hope, and love where everyone is welcome.
-          Join us as we grow together in Christ's love and serve our community.
+          Join us as we grow together in Christ&apos;s love and serve our community.
         </p>
         
         <div className="space-x-4">
