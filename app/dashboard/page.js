@@ -8,32 +8,66 @@ export default function DashboardPage() {
   const router = useRouter();
   const [member, setMember] = useState(null);
   const [showOverlay, setShowOverlay] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  // Fetch logged-in member
+  const handleLogout = async () => {
+    try {
+      setIsLoading(true);
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      router.push('/login');
+    } catch (error) {
+      console.error('Error signing out:', error.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Check auth and fetch member data
   useEffect(() => {
-    const fetchMember = async () => {
-      const { data: { user }, error } = await supabase.auth.getUser();
+    const checkAuth = async () => {
+      try {
+        // Get the current session
+        const { data: { session }, error } = await supabase.auth.getSession();
+        
+        if (error || !session) {
+          router.push('/login');
+          return;
+        }
 
-      if (error || !user) {
-        router.push("/login");
-        return;
+        // Fetch member data
+        const { data: memberData, error: memberError } = await supabase
+          .from('members')
+          .select('*')
+          .eq('email', session.user.email)
+          .single();
+
+        if (memberError || !memberData) {
+          console.error('Member data not found');
+          await supabase.auth.signOut();
+          router.push('/login');
+          return;
+        }
+
+        setMember(memberData);
+      } catch (error) {
+        console.error('Auth check failed:', error);
+        router.push('/login');
       }
-
-      const { data, error: memberError } = await supabase
-        .from("members")
-        .select("*")
-        .eq("email", user.email)
-        .single();
-
-      if (memberError || !data) {
-        alert("Member not found");
-        router.push("/login");
-        return;
-      }
-      setMember(data);
     };
 
-    fetchMember();
+    checkAuth();
+
+    // Set up auth state change listener
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') {
+        router.push('/login');
+      }
+    });
+
+    return () => {
+      if (subscription) subscription.unsubscribe();
+    };
   }, [router]);
 
   if (!member) return <p className="text-center mt-20">Loading...</p>;
@@ -41,14 +75,19 @@ export default function DashboardPage() {
   return (
     <div className="flex min-h-screen bg-gray-100">
       {/* Sidebar */}
-      <aside className="w-64 bg-white shadow-md hidden md:block">
-        <div className="p-6 text-xl font-bold border-b">Church Dashboard</div>
-        <nav className="p-6">
+      <aside className="w-64 bg-white shadow-md flex flex-col h-screen">
+        <div className="p-6 text-xl font-bold border-b">
+          <h1>Welcome, {member?.first_name || 'Member'}</h1>
+        </div>
+        <div className="p-4 border-b">
+          <p className="text-sm text-gray-600">{member?.email}</p>
+        </div>
+        <nav className="p-6 flex-1">
           <ul className="space-y-4">
             <li>
               <button
-                className="w-full text-left hover:text-blue-600"
                 onClick={() => setShowOverlay(true)}
+                className="w-full text-left hover:text-blue-600"
               >
                 Profile
               </button>
@@ -61,22 +100,26 @@ export default function DashboardPage() {
             </li>
           </ul>
         </nav>
+        <div className="p-6 border-t mt-auto">
+          <button
+            onClick={handleLogout}
+            disabled={isLoading}
+            className={`w-full py-2 px-4 rounded-md ${
+              isLoading
+                ? 'bg-gray-300 cursor-not-allowed'
+                : 'bg-red-600 hover:bg-red-700 text-white'
+            }`}
+          >
+            {isLoading ? 'Signing out...' : 'Sign Out'}
+          </button>
+        </div>
       </aside>
 
       {/* Main content */}
       <div className="flex-1 p-6">
         {/* Top Nav */}
         <header className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold">Welcome, {member.full_name.split(" ")[0]}</h1>
-          <button
-            onClick={async () => {
-              await supabase.auth.signOut();
-              router.push("/login");
-            }}
-            className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700"
-          >
-            Logout
-          </button>
+          <h1 className="text-2xl font-bold">Welcome, {member.full_name?.split(" ")[0] || 'Member'}</h1>
         </header>
 
         {/* Dashboard Content */}

@@ -15,24 +15,38 @@ export default function LoginPage() {
     e.preventDefault();
     setErrorMsg("");
 
-    const { data: user } = await supabase
-      .from("members")
-      .select("id, password")
-      .eq("email", email)
-      .single();
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-    if (!user) {
-      setErrorMsg("Email not registered. Please sign up.");
-      return;
+      if (error) {
+        setErrorMsg(error.message);
+        return;
+      }
+
+      // Check if user exists in members table
+      const { data: member, error: memberError } = await supabase
+        .from('members')
+        .select('*')
+        .eq('email', email)
+        .single();
+
+      if (memberError || !member) {
+        setErrorMsg("Member not found. Please register first.");
+        // Sign out since member doesn't exist in members table
+        await supabase.auth.signOut();
+        return;
+      }
+
+      // Redirect to dashboard on successful login
+      router.push('/dashboard');
+      router.refresh(); // Ensure the page updates with the new session
+    } catch (error) {
+      console.error('Login error:', error);
+      setErrorMsg(error.message || 'An error occurred during login');
     }
-
-    if (user.password !== password) {
-      setErrorMsg("Incorrect password.");
-      return;
-    }
-
-    alert("Login successful!");
-    router.push("/dashboard");
   };
 
   const handleResetPassword = async () => {
