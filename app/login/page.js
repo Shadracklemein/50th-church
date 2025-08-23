@@ -16,15 +16,19 @@ export default function LoginPage() {
     setErrorMsg("");
 
     try {
+      console.log('Attempting login with:', { email });
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
 
       if (error) {
+        console.error('Login error:', error);
         setErrorMsg(error.message);
         return;
       }
+      
+      console.log('Login successful, user data:', data);
 
       // Check if user exists in members table
       const { data: member, error: memberError } = await supabase

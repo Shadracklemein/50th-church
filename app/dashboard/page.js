@@ -27,10 +27,14 @@ export default function DashboardPage() {
   useEffect(() => {
     const checkAuth = async () => {
       try {
+        console.log('Checking authentication status...');
         // Get the current session
         const { data: { session }, error } = await supabase.auth.getSession();
         
+        console.log('Session data:', { session, error });
+        
         if (error || !session) {
+          console.log('No valid session, redirecting to login');
           router.push('/login');
           return;
         }
