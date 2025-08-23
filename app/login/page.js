@@ -39,14 +39,12 @@ export default function LoginPage() {
 
       if (memberError || !member) {
         setErrorMsg("Member not found. Please register first.");
-        // Sign out since member doesn't exist in members table
         await supabase.auth.signOut();
         return;
       }
 
-      // Redirect to dashboard on successful login
-      router.push('/dashboard');
-      router.refresh(); // Ensure the page updates with the new session
+      // Force a hard redirect to ensure session is properly set
+      window.location.href = '/dashboard';
     } catch (error) {
       console.error('Login error:', error);
       setErrorMsg(error.message || 'An error occurred during login');
