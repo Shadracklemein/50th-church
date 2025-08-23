@@ -13,7 +13,6 @@ interface Member {
   first_name: string;
   last_name: string;
   // Add other member fields as needed
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [key: string]: Json | undefined; // For any additional dynamic fields
 }
 
