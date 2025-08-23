@@ -1,5 +1,13 @@
 import { supabase } from "@/lib/supabaseClient";
 
+interface Member {
+  email: string;
+  first_name: string;
+  last_name: string;
+  // Add other member fields as needed
+  [key: string]: any; // For any additional dynamic fields
+}
+
 // Check if a user exists by email
 export const checkUserExists = async (email: string) => {
   const { data, error } = await supabase
@@ -16,7 +24,7 @@ export const checkUserExists = async (email: string) => {
 };
 
 // Register a new member
-export const registerMember = async (formData: any) => {
+export const registerMember = async (formData: Member) => {
   const { data, error } = await supabase
     .from("members")
     .insert([formData]);

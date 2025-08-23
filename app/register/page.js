@@ -118,7 +118,7 @@ export default function RegistrationForm() {
       return;
     }
 
-    const { data, error } = await supabase
+    const { error } = await supabase
       .from("members")
       .insert([prepareData(formData)]);
 
