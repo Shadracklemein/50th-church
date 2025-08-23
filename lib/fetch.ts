@@ -1,11 +1,20 @@
 import { supabase } from "@/lib/supabaseClient";
 
+type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
 interface Member {
   email: string;
   first_name: string;
   last_name: string;
   // Add other member fields as needed
-  [key: string]: any; // For any additional dynamic fields
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [key: string]: Json | undefined; // For any additional dynamic fields
 }
 
 // Check if a user exists by email
